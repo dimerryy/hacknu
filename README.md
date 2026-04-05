@@ -25,9 +25,6 @@ docker compose up --build
 
 > ¹ Допустимые ID локомотивов: `KZ8A-001`, `TE33A-017`, `TE33A-042`
 
-<details>
-<summary>Все запущенные сервисы</summary>
-
 | Сервис | Адрес |
 |--------|-------|
 | Центр управления (диспетчер) | http://localhost:5173 |
@@ -37,8 +34,6 @@ docker compose up --build
 | Симулятор 1 (TE33A-017) | http://localhost:8080 |
 | Симулятор 2 (KZ8A-001) | http://localhost:8081 |
 | Симулятор 3 (TE33A-042) | http://localhost:8082 |
-
-</details>
 
 ### Вариант 2 — Локальная разработка
 
