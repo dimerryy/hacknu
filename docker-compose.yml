@@ -1,10 +1,10 @@
-version: '3.9'
-
 services:
   # ── Locomotive simulators ──────────────────────────────────────────────────
   sim-loco-1:
     build: ./raw-locomotive-simulator
-    env_file: ./raw-locomotive-simulator/.env
+    env_file:
+      - path: ./raw-locomotive-simulator/.env
+        required: false
     ports:
       - "8080:8080"
     environment:
@@ -19,7 +19,9 @@ services:
 
   sim-loco-2:
     build: ./raw-locomotive-simulator
-    env_file: ./raw-locomotive-simulator/.env
+    env_file:
+      - path: ./raw-locomotive-simulator/.env
+        required: false
     ports:
       - "8081:8080"
     environment:
@@ -34,7 +36,9 @@ services:
 
   sim-loco-3:
     build: ./raw-locomotive-simulator
-    env_file: ./raw-locomotive-simulator/.env
+    env_file:
+      - path: ./raw-locomotive-simulator/.env
+        required: false
     ports:
       - "8082:8080"
     environment:
@@ -50,7 +54,9 @@ services:
   # ── Backend aggregator ─────────────────────────────────────────────────────
   backend:
     build: ./backend
-    env_file: ./backend/.env
+    env_file:
+      - path: ./backend/.env
+        required: false
     ports:
       - "3001:3001"
     environment:
