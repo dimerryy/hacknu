@@ -1,0 +1,96 @@
+version: '3.9'
+
+services:
+  # ── Locomotive simulators ──────────────────────────────────────────────────
+  sim-loco-1:
+    build: ./raw-locomotive-simulator
+    env_file: ./raw-locomotive-simulator/.env
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      LOCO_ID: TE33A-017
+      LOCO_TYPE: TE33A
+      START_LAT: "51.1800"
+      START_LNG: "71.4460"
+      ROUTE_SEGMENT_ID: SEG-101
+      TRACK_SPEED_LIMIT_KPH: 80
+    restart: unless-stopped
+
+  sim-loco-2:
+    build: ./raw-locomotive-simulator
+    env_file: ./raw-locomotive-simulator/.env
+    ports:
+      - "8081:8080"
+    environment:
+      PORT: 8080
+      LOCO_ID: KZ8A-001
+      LOCO_TYPE: KZ8A
+      START_LAT: "43.2567"
+      START_LNG: "76.9286"
+      ROUTE_SEGMENT_ID: SEG-201
+      TRACK_SPEED_LIMIT_KPH: 100
+    restart: unless-stopped
+
+  sim-loco-3:
+    build: ./raw-locomotive-simulator
+    env_file: ./raw-locomotive-simulator/.env
+    ports:
+      - "8082:8080"
+    environment:
+      PORT: 8080
+      LOCO_ID: TE33A-042
+      LOCO_TYPE: TE33A
+      START_LAT: "49.8047"
+      START_LNG: "73.0851"
+      ROUTE_SEGMENT_ID: SEG-301
+      TRACK_SPEED_LIMIT_KPH: 90
+    restart: unless-stopped
+
+  # ── Backend aggregator ─────────────────────────────────────────────────────
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DB_DIR: /app/data
+      DB_RETENTION_HOURS: 72
+      FLEET_CONFIG: >
+        [
+          {"id":"TE33A-017","type":"TE33A","wsUrl":"ws://sim-loco-1:8080/ws","label":"Astana–Karaganda 1"},
+          {"id":"KZ8A-001", "type":"KZ8A", "wsUrl":"ws://sim-loco-2:8080/ws","label":"Almaty–Shymkent 1"},
+          {"id":"TE33A-042","type":"TE33A","wsUrl":"ws://sim-loco-3:8080/ws","label":"Karaganda–Balkhash 1"}
+        ]
+    volumes:
+      - db_data:/app/data
+    depends_on:
+      - sim-loco-1
+      - sim-loco-2
+      - sim-loco-3
+    restart: unless-stopped
+
+  # ── Frontend — fleet control center ────────────────────────────────────────
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ── Frontend — engineer cabin (single-loco mode) ────────────────────────────
+  frontend-engineer:
+    build:
+      context: ./frontend
+      args:
+        BUILD_MODE: engineer
+    ports:
+      - "3002:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db_data:

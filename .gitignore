@@ -1,0 +1,32 @@
+# ── Dependencies ───────────────────────────────────────────────────────────────
+node_modules/
+
+# ── Environment variables (copy from .env.example) ────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Build outputs ──────────────────────────────────────────────────────────────
+dist/
+dist-engineer/
+build/
+
+# ── Database & runtime data ────────────────────────────────────────────────────
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# ── Logs ───────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+
+# ── OS & editor ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ── Presentation & internal docs (not for repo) ────────────────────────────────
+PRESENTATION.md
+ARCHITECTURE.md

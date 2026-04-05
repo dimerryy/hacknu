@@ -1,0 +1,15 @@
+{
+  "name": "raw-locomotive-simulator",
+  "version": "1.0.0",
+  "description": "Raw-only locomotive telemetry simulator for KZ8A and TE33A",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.0",
+    "express": "^4.21.2",
+    "ws": "^8.18.1"
+  }
+}

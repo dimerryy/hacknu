@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: #0a0e1a;
+  color: #e2e8f0;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0f1629; }
+::-webkit-scrollbar-thumb { background: #2e3d6e; border-radius: 3px; }
+
+/* Leaflet dark override */
+.leaflet-container { background: #0f1629 !important; }
+.leaflet-tile { filter: brightness(0.7) saturate(0.5); }
+
+/* ── Dark theme (default) ──────────────────────────────────── */
+.theme-dark {
+  background: #0a0e1a;
+  color: #e2e8f0;
+}
+.theme-dark .card {
+  background: #0f1629;
+  border: 1px solid #1a2340;
+}
+.theme-dark .topbar {
+  background: #0f1629;
+}
+
+/* ── Light theme ───────────────────────────────────────────── */
+.theme-light {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.theme-light .card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.theme-light .topbar {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+.theme-light .text-slate-400  { color: #475569; }
+.theme-light .text-slate-500  { color: #64748b; }
+.theme-light .text-slate-300  { color: #1e293b; }
+.theme-light .text-slate-200  { color: #0f172a; }
+.theme-light .text-white      { color: #0f172a; }
+.theme-light .bg-slate-800    { background: #e2e8f0; }
+.theme-light .bg-brand-800    { background: #ffffff; }
+.theme-light .border-brand-700 { border-color: #e2e8f0; }
+.theme-light .bg-red-950\/60  { background: rgba(254,226,226,0.85); }
+.theme-light .bg-amber-950\/40 { background: rgba(254,243,199,0.85); }
+.theme-light ::-webkit-scrollbar-track { background: #f1f5f9; }
+.theme-light ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+.theme-light .leaflet-container { background: #e2e8f0 !important; }
+.theme-light .leaflet-tile { filter: brightness(1) saturate(1); }

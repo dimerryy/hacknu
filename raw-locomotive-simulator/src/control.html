@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Управление симулятором</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+      background: #0d1117;
+      color: #c9d1d9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 440px;
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 14px;
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* header */
+    .header { display: flex; align-items: flex-start; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: #1f6feb22;
+      border: 1px solid #1f6feb55;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .title { font-size: 14px; font-weight: 700; color: #e6edf3; }
+    .subtitle { font-size: 11px; color: #6e7681; margin-top: 3px; }
+
+    /* section */
+    .section-label {
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: #6e7681; margin-bottom: 8px;
+    }
+
+    /* button group */
+    .btn-row { display: flex; gap: 6px; }
+
+    button {
+      flex: 1; padding: 9px 6px;
+      border-radius: 7px;
+      border: 1px solid #30363d;
+      background: #21262d;
+      color: #8b949e;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+    }
+    button:hover:not(:disabled) { border-color: #58a6ff; color: #cdd9e5; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* active states */
+    .act-normal   { background: #033a16 !important; border-color: #2ea043 !important; color: #56d364 !important; }
+    .act-fault    { background: #3d1216 !important; border-color: #da3633 !important; color: #f85149 !important; }
+    .act-highload { background: #2d2208 !important; border-color: #d29922 !important; color: #e3b341 !important; }
+    .act-offline  { background: #1c1f23 !important; border-color: #6e7681 !important; color: #8b949e !important; }
+    .act-loco     { background: #0c2d6b !important; border-color: #388bfd !important; color: #79c0ff !important; }
+
+    /* fault indicator */
+    .fault-box {
+      background: #3d121633;
+      border: 1px solid #da363366;
+      border-radius: 7px;
+      padding: 10px 14px;
+      font-size: 11px;
+      color: #f85149;
+      display: none;
+      line-height: 1.6;
+    }
+    .fault-box.show { display: block; }
+    .fault-box b { color: #ff7b72; }
+
+    /* stats grid */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 10px; color: #6e7681; margin-bottom: 4px; }
+    .stat-value { font-size: 15px; font-weight: 700; color: #e6edf3; }
+    .stat-value.green  { color: #56d364; }
+    .stat-value.red    { color: #f85149; }
+    .stat-value.amber  { color: #e3b341; }
+    .stat-value.blue   { color: #79c0ff; }
+    .stat-value.muted  { color: #484f58; }
+
+    /* speed limit row */
+    .limit-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .limit-row label { font-size: 11px; color: #8b949e; white-space: nowrap; }
+    .limit-row input {
+      width: 68px; padding: 6px 8px;
+      background: #21262d; border: 1px solid #30363d;
+      border-radius: 6px; color: #e6edf3;
+      font-family: inherit; font-size: 12px;
+    }
+    .limit-row input:focus { outline: none; border-color: #58a6ff; }
+    .limit-row button {
+      flex: none; padding: 6px 12px; font-size: 11px;
+    }
+
+    /* divider */
+    .divider { height: 1px; background: #21262d; }
+
+    /* footer */
+    .footer {
+      font-size: 10px; color: #484f58; text-align: center; line-height: 1.8;
+    }
+    .footer a { color: #388bfd44; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="panel">
+
+  <!-- header -->
+  <div class="header">
+    <div class="logo">🚂</div>
+    <div>
+      <div class="title">Панель управления симулятором</div>
+      <div class="subtitle">Телеметрия локомотива · localhost:8080</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- mode -->
+  <div>
+    <div class="section-label">Режим симулятора</div>
+    <div class="btn-row">
+      <button id="btn-normal"   onclick="setMode('normal')">Норма</button>
+      <button id="btn-fault"    onclick="setMode('fault')">Неисправность</button>
+      <button id="btn-highload" onclick="setMode('highload')">Высокая нагрузка</button>
+      <button id="btn-offline"  onclick="setMode('offline')">Не в сети</button>
+    </div>
+  </div>
+
+  <!-- loco type -->
+  <div>
+    <div class="section-label">Тип локомотива</div>
+    <div class="btn-row">
+      <button id="btn-TE33A" onclick="setType('TE33A')">TE33A &nbsp;·&nbsp; дизель</button>
+      <button id="btn-KZ8A"  onclick="setType('KZ8A')">KZ8A &nbsp;·&nbsp; электро</button>
+    </div>
+  </div>
+
+  <!-- active fault -->
+  <div id="faultBox" class="fault-box">
+    Активный сценарий неисправности: <b id="faultLabel">—</b><br>
+    <span id="faultProgress" style="color:#8b949e;font-size:10px"></span>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Режим</div>
+      <div class="stat-value" id="statMode">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">ID локомотива</div>
+      <div class="stat-value blue" id="statId">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Пакетов отправлено</div>
+      <div class="stat-value" id="statPkts">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Буфер истории</div>
+      <div class="stat-value" id="statHist">—</div>
+    </div>
+  </div>
+
+  <!-- speed limit -->
+  <div>
+    <div class="section-label">Ограничение скорости (км/ч)</div>
+    <div class="limit-row">
+      <input id="speedInput" type="number" min="10" max="200" value="80" />
+      <label>км/ч</label>
+      <button onclick="setSpeedLimit()" style="flex:none;padding:6px 14px;font-size:11px;">Применить</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- footer -->
+  <div class="footer">
+    Обновляется каждые 2 с &nbsp;·&nbsp;
+    Дашборд → <span style="color:#388bfd88">localhost:5173</span><br>
+    Поток WebSocket → <span style="color:#388bfd88">ws://localhost:8080/ws</span>
+  </div>
+
+</div>
+
+<script>
+  const MODE_CLASS = {
+    normal:   'act-normal',
+    fault:    'act-fault',
+    highload: 'act-highload',
+    offline:  'act-offline',
+  };
+
+  const FAULT_LABELS = {
+    oil_pressure:  'Падение давления масла',
+    fuel_leak:     'Утечка топлива / высокий расход',
+    brake_drop:    'Падение давления в тормозной магистрали',
+    overheat:      'Перегрев цилиндров',
+    low_voltage:   'Аварийное снижение напряжения КС',
+    igbt_overheat: 'Перегрев модулей IGBT',
+    axle_heat:     'Перегрев буксовых подшипников',
+  };
+
+  async function api(path, body) {
+    const opts = body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : undefined;
+    const res = await fetch(path, opts);
+    return res.json();
+  }
+
+  async function setMode(mode) {
+    await api('/api/mode', { mode });
+    await refresh();
+  }
+
+  async function setType(type) {
+    await api('/api/type', { locomotiveType: type });
+    await refresh();
+  }
+
+  async function setSpeedLimit() {
+    const v = Number(document.getElementById('speedInput').value);
+    if (v >= 10 && v <= 200) {
+      await api('/api/route', { trackSpeedLimitKph: v });
+      await refresh();
+    }
+  }
+
+  async function refresh() {
+    let s;
+    try { s = await api('/api/status'); }
+    catch { return; }
+
+    // Mode buttons
+    for (const [m, cls] of Object.entries(MODE_CLASS)) {
+      const btn = document.getElementById('btn-' + m);
+      btn.className = s.mode === m ? cls : '';
+    }
+
+    // Loco buttons
+    document.getElementById('btn-TE33A').className = s.locomotiveType === 'TE33A' ? 'act-loco' : '';
+    document.getElementById('btn-KZ8A').className  = s.locomotiveType === 'KZ8A'  ? 'act-loco' : '';
+
+    // Fault box
+    const faultBox = document.getElementById('faultBox');
+    if (s.faultType) {
+      faultBox.classList.add('show');
+      document.getElementById('faultLabel').textContent =
+        FAULT_LABELS[s.faultType] ?? s.faultType.replace(/_/g, ' ');
+      const pct = Math.min(100, Math.round((s.faultTick / 60) * 100));
+      document.getElementById('faultProgress').textContent =
+        `Прогресс: ${pct}% · шаг ${s.faultTick}`;
+    } else {
+      faultBox.classList.remove('show');
+    }
+
+    // Stats
+    const modeColors = { normal: 'green', fault: 'red', highload: 'amber', offline: 'muted' };
+    const modeNames  = { normal: 'НОРМА', fault: 'НЕИСПРАВНОСТЬ', highload: 'НАГРУЗКА', offline: 'НЕ В СЕТИ' };
+    const modeEl = document.getElementById('statMode');
+    modeEl.textContent = modeNames[s.mode] ?? s.mode.toUpperCase();
+    modeEl.className = 'stat-value ' + (modeColors[s.mode] || '');
+
+    document.getElementById('statId').textContent   = s.locomotiveId;
+    document.getElementById('statPkts').textContent = s.packetSequence ?? s.historySize;
+    document.getElementById('statHist').textContent = `${s.historySize} / 1500`;
+
+    // Speed input sync (only if not focused)
+    const inp = document.getElementById('speedInput');
+    if (document.activeElement !== inp)
+      inp.value = s.trackSpeedLimitKph;
+  }
+
+  refresh();
+  setInterval(refresh, 2000);
+</script>
+</body>
+</html>
