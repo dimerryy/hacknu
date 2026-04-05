@@ -14,6 +14,10 @@
 docker compose up --build
 ```
 
+Открыть:
+- **http://localhost:5173** — Центр управления (логин: `admin` / `changeme`)
+- **http://localhost:3002** — Кабина машиниста (логин: ID локомотива (KZ8A-001|TE33A-017|TE33A-042) / `changeme`)
+
 Открыть в браузере: **http://localhost:5173**
 
 | Сервис | Адрес |
